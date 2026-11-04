@@ -1,0 +1,25 @@
+# 실행 데이터와 로컬 환경
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.pt
+*.pth
+*.onnx
+*.engine
+*.log
+*.mp4
+*.avi
+*.zip
+**/.dart_tool/
+**/build/
+**/Ultralytics/
+**/data/
+**/server_config.json
+**/client_settings.json
