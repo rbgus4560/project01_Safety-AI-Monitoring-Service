@@ -1,4 +1,4 @@
-﻿# 문서 모음
+# 문서 모음
 
 현재 프로젝트는 `클라이언트 -> 서버 -> 뷰어` 구조를 기준으로 동작합니다.
 
@@ -16,7 +16,6 @@
 - 전체 구조: [../README.md](../README.md)
 - 실행 절차: [../RUN_GUIDE.md](../RUN_GUIDE.md)
 - 서버 DB 구조: [../DB_SCHEMA.md](../DB_SCHEMA.md)
-- 이벤트 JSON 계약: [ai/event_json_schema.md](./ai/event_json_schema.md)
+- 이벤트 JSON 계약: [event_json_schema.md](./event_json_schema.md)
 - 발표/시연 체크: [demo_checklist.md](./demo_checklist.md)
-- AI 작업 컨텍스트: [ai/CODEX_CONTEXT.md](./ai/CODEX_CONTEXT.md)
-- 아키텍처 메모: [ai/ARCHITECTURE_NOTES.md](./ai/ARCHITECTURE_NOTES.md)
+- 아키텍처 메모: [ARCHITECTURE_NOTES.md](./ARCHITECTURE_NOTES.md)

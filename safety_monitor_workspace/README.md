@@ -8,6 +8,8 @@ CCTV/웹캠 기반 안전 모니터링 시스템입니다. 전체 구조는 `클
 
 자세한 실행 절차는 [RUN_GUIDE.md](RUN_GUIDE.md)를 기준으로 합니다.
 
+Python 패키지와 구성요소별 설치 방법은 [DEPENDENCIES.md](DEPENDENCIES.md)를 참고하세요.
+
 ## 현재 운영 정책
 
 - PC 1대당 클라이언트 1개 실행을 기준으로 합니다.
@@ -24,7 +26,6 @@ safety_monitor_workspace/
 ├─ safety_monitor_client/          # Flutter 클라이언트 GUI + 내장 FastAPI 백엔드
 ├─ safety_monitor_server/          # 중앙 FastAPI 서버
 ├─ safety_monitor_viewer/          # Flutter 관제 뷰어
-├─ client_server_viewer_model/     # 학습/설명용 미니 구조 예제
 ├─ docs/                           # 보조 문서
 ├─ scripts/                        # 설정/정리 PowerShell 스크립트
 ├─ RUN_GUIDE.md                    # 빌드/실행 가이드
