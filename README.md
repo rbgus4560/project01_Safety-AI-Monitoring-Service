@@ -1,108 +1,211 @@
-# 산업안전 AI 모니터링 서비스
+<h1 align="center">Industrial Safety AI Monitoring · 산업 안전 영상 이벤트 탐지 및 AI 모니터링 서비스</h1>
 
-CCTV 영상에서 작업자와 안전모 착용 여부를 탐지하고, 안전모 미착용과 위험구역 접근 이벤트를 관제 화면에서 확인하는 서비스입니다.
+<p align="center">현장 PC에서 YOLO26으로 안전모 착용 여부를 탐지하고, 중앙 서버에서 이벤트를 판정하는 <strong>실시간 산업 안전 관제 시스템</strong></p>
 
-**팀 하이영 · 4인 팀 프로젝트 · 미래내일 일경험 · 2026.05.04~2026.06.28**<br>
-**담당 · 고규현 · 학습 데이터 구축 및 YOLO26 모델 성능 테스트**
+<p align="center"><strong>[미래내일일경험 프로젝트] (주)하이버스 기업 연계 · 하이영 팀 4인 프로젝트 · 기간 2026.05.04 ~ 2026.06.28</strong></p>
+
+<p align="center"><strong>한국정보통신학회 2026년 제60회 추계종합학술대회 논문 게재</strong></p>
+
+<p align="center">
+  <code>Python</code> · <code>YOLO26</code> · <code>TensorRT</code> · <code>OpenCV</code> · <code>FastAPI</code> · <code>Flutter</code> · <code>SQLite</code>
+</p>
+
+<p align="center"><img src="docs/monitoring-ui-mockup.png" alt="구현 전에 구상한 4채널 관제 UI" width="100%"></p>
 
 ## 1. 프로젝트 개요
 
-여러 CCTV 채널을 동시에 관제할 때 작업자의 안전모 미착용이나 위험구역 접근을 놓칠 수 있습니다. 팀은 카메라별 영상에서 객체를 탐지하고, 채널별 규칙으로 위험 이벤트를 판단해 관리자가 영상과 이력을 함께 확인할 수 있는 프로토타입을 구현했습니다.
+### 1-1. 개발 배경과 목표
 
-- **실시간 탐지** · 작업자, 안전모 착용, 안전모 미착용을 구분합니다.
-- **이벤트 판정** · 안전모 미착용과 위험구역 접근 여부를 채널별 규칙과 관심 영역(ROI)을 기준으로 판단합니다.
-- **관제 및 조회** · 여러 채널의 영상, 탐지 박스, 발생 시각과 이벤트 이력을 Viewer에서 확인합니다.
+- **개발 배경** · 녹화 중심 CCTV는 사고 이후 영상 확인에 주로 쓰이며, 관리자가 여러 채널을 동시에 감시할 때 안전모 미착용 같은 위험 상황을 즉시 파악하기 어려움
+- **개발 목표** · CCTV 영상에서 안전모 착용 여부를 실시간으로 탐지하고, 미착용 이벤트 알림과 이력을 한 화면에서 확인할 수 있는 산업 안전 관제 프로토타입 구현
 
-## 2. 본인 기여
+### 1-2. 팀 구현 및 담당 역할
 
-| 담당 | 수행 내용 |
-|---|---|
-| **학습용 데이터 수집·검토** | AI-Hub와 공공데이터에서 현장 영상·이미지 후보를 살펴보고, 작업자와 안전모 착용 여부가 확인되는 데이터의 수집에 참여했습니다. |
-| **라벨링·데이터 증강** | 작업자 및 안전모 착용·미착용을 구분하는 라벨링과 데이터 증강에 참여했습니다. 촬영 거리·조명·카메라 각도에 따라 안전모가 작거나 흐릿하게 보이는 사례를 데이터 검토 과정에서 살펴봤습니다. |
-| **모델 성능 테스트** | YOLO26n/s/l의 탐지 성능과 추론 속도를 비교하는 테스트에 참여했습니다. 작은 객체 탐지 지표와 Recall을 함께 보며, CCTV에서 작게 찍힌 안전모를 놓치는 문제를 고려했습니다. |
+- **팀 구현** · 현장 AI 클라이언트에서 객체 탐지, 중앙 서버에서 카메라별 규칙에 따라 이벤트 판정·저장, 4채널 뷰어에서 실시간 영상과 이벤트 로그 확인
+- **개인 담당** · AI-Hub 및 공공데이터 기반 안전모 학습 이미지 수집·라벨링·증강, YOLO26n/s/l 학습 및 성능 테스트
 
-해당 역할은 팀 최종 결과보고서의 **업무 분장 및 참여 소감**, 발표자료의 **팀 업무 분담**, WBS의 **담당자별 주요 책임**에 기록되어 있습니다. Client·Server·Viewer 구현은 팀 결과입니다.
+### 1-3. 기술 스택
 
-## 3. 기술 스택
+| Category | Technologies |
+| --- | --- |
+| Languages | Python 3.12 · Dart |
+| AI / Computer Vision | Ultralytics YOLO26 · PyTorch · ONNX · TensorRT 11 · OpenCV |
+| Backend | FastAPI · Pydantic · Uvicorn |
+| Realtime / Network | REST API · WebSocket · MJPEG Stream |
+| Database / Storage | SQLite · MP4 · JPEG |
+| Desktop UI | Flutter · media_kit |
 
-| 기술 | 사용한 곳 |
-|---|---|
-| Python · OpenCV · YOLO26 | 카메라 프레임 처리 및 작업자·안전모 상태 탐지 |
-| TensorRT | 최종 후보 YOLO26l의 추론 엔진 변환 및 비교 |
-| FastAPI | Client 내장 처리 API와 중앙 Server의 이벤트·영상 조회 API |
-| SQLite | 감지된 이벤트와 관련 기록 저장 |
-| Flutter · Dart | Client 설정 화면과 멀티채널 관제 Viewer |
+### 1-4. 실행 환경 및 지원 범위
 
-## 4. 시스템 아키텍처
+**실행 환경**  
+- Windows 데스크톱 · Python 3.12 · Flutter SDK  
+- TensorRT 추론 시 NVIDIA GPU 및 호환 CUDA 환경 필요
+
+**지원 범위**
+- **영상 관제** · CCTV·웹캠 영상 입력 및 채널별 안전모 탐지 결과 표시
+- **이벤트 관리** · 카메라별 감지 규칙 설정, 미착용 경고 이력 및 영상 클립 조회
+- **시연 확인** · 단일 PC에서 4채널 관제 화면과 미착용 이벤트 로그 확인
+
+
+
+## 2. 시스템 구성
+
+### 2-1. 시스템 아키텍처
+
+![현장 AI 클라이언트, 중앙 FastAPI 서버, Flutter 관제 뷰어 구성](docs/system-architecture.png)
+
+| 구성 | 역할 |
+| --- | --- |
+| AI Client | 현장 카메라 프레임에서 객체 탐지·추적, 프리뷰·탐지 결과·연결 상태 전송 |
+| Central Server | 카메라별 규칙에 따라 이벤트 판정, 이벤트 상태·이력·영상 클립 관리 |
+| Monitoring Viewer | 라이브 프리뷰, 이벤트 이력과 클립 조회, 카메라별 규칙·위험구역 설정 |
+
+### 2-2. 서비스 흐름도
 
 ```mermaid
 flowchart LR
-    CAM["CCTV / 카메라"] -->|"영상 프레임"| CLIENT["Client · 영상 입력 및 객체 탐지"]
-    CLIENT -->|"탐지 결과 및 프리뷰"| SERVER["Server · 이벤트 규칙 평가 및 API"]
-    SERVER -->|"이벤트 및 기록 저장"| DB[("SQLite")]
-    SERVER -->|"프리뷰 및 이벤트 조회"| VIEWER["Viewer · 멀티채널 관제"]
+    A["카메라 영상 입력"] --> B["YOLO 객체 탐지"]
+    B --> C["프리뷰·탐지 결과 전송"]
+    C --> D["서버 규칙 판정"]
+    D --> E["이벤트 이력·클립 저장"]
+    E --> F["관제 화면에서 확인"]
 ```
 
-Client는 카메라를 열고 영상에서 `Person`, `YES_Helmet`, `NO_Helmet`을 탐지합니다. Server는 채널 규칙에 해당하는 이벤트를 기록하고, Viewer는 영상 프리뷰와 이벤트 이력을 보여줍니다. 객체 탐지 결과는 [탐지 수신 API](safety_monitor_workspace/safety_monitor_server/app/routers/frame_detections.py)를 통과하고, 중앙의 [이벤트 처리 코드](safety_monitor_workspace/safety_monitor_server/app/server_event_processor.py)에서 처리됩니다. 저장 항목은 [DB 스키마](safety_monitor_workspace/DB_SCHEMA.md)에 정리되어 있습니다.
+### 2-3. 이벤트 처리 흐름
 
-## 5. 구현 화면과 검증
+1. **후보 생성** · 서버가 프레임별 탐지 박스에 카메라별 규칙을 적용하고, 안전모 미착용 또는 작업자와 위험구역(ROI)의 겹침을 기준으로 이벤트 후보 생성
+2. **이벤트 상태 관리** · 연속 프레임의 탐지 위치를 비교해 같은 대상을 기존 이벤트에 연결하고, 짧은 탐지 누락이나 추적 ID 변경 시에도 위치가 이어지면 동일 이벤트로 관리. 시작·종료 시각을 기준으로 지속 시간 기록
+3. **증거 영상 저장** · 메모리의 프레임 버퍼에서 이벤트 시작 3초 전부터 종료 1초 후까지의 구간을 우선 추출해 영상 클립과 썸네일 생성
+4. **관제 화면 갱신** · 뷰어가 WebSocket 갱신 신호를 받고 REST API로 이벤트 이력과 클립 조회
 
-최종 발표자료에는 팀이 시연한 **2채널 미착용 경고 화면**과 **4채널 다중 관제 화면**이 남아 있습니다. 2채널 화면에서 탐지 박스와 미착용 경고 로그를 확인했고, 4채널 화면에서는 채널별 상태와 룰 설정을 한 화면에 배치했습니다.
+### 2-4. 시스템 화면
 
-| 확인 범위 | 자료에서 확인한 내용 |
-|---|---|
-| 영상 관제 | 여러 채널의 프리뷰와 탐지 박스를 Viewer에 표시 |
-| 이벤트 이력 | `NO_HELMET / WARNING` 로그에 발생 시각과 채널을 표시 |
-| 채널별 설정 | 미착용 규칙과 위험구역 규칙을 설정하는 화면을 제공 |
-| 현장 적용 | 최종 자료 기준 실증 범위는 팀의 프로토타입 시연입니다. 실제 산업 현장 상시 운영과 야간·악천후 강건성은 후속 검증 항목입니다. |
+**최종 관제 화면**
 
-### 모델 평가와 최종 학습 조건
+![최종 시연에서 확인한 실시간 탐지 결과와 이벤트 로그](docs/final_monitoring_ui.png)
 
-팀은 YOLO26n/s/l을 비교하며 모델 크기에 따른 **처리 속도와 작은 객체 탐지의 균형**을 살펴봤습니다. 최종 연구보고서와 발표자료에서는 작은 안전모 및 작업자의 미탐 감소를 고려해 **YOLO26l · Batch 32 · AdamW**를 최종 학습 조건으로 선정했습니다. 최종 자료의 YOLO26l 내부 비교 결과는 아래와 같습니다.
+> 여러 카메라의 탐지 결과와 안전모 미착용 이벤트 로그를 표시한 시연 화면.
 
-| YOLO26l 학습 조건 | F1-score | Recall | 미탐(FN) |
-|---|---:|---:|---:|
-| Batch 16 · AdamW | 0.7410 | 0.6553 | 6,482 |
-| **Batch 32 · AdamW** | **0.7467** | **0.6650** | **6,300** |
-| Batch 32 · MuSGD | 0.7413 | 0.6567 | 6,457 |
+## 3. 주요 기능
 
-이 표는 **팀의 YOLO26l 내부 비교**이며, 전체 CCTV 관제 처리량이나 현장 정확도를 나타내는 수치와 구분합니다. 최종 보고서는 TensorRT 엔진을 적용하는 방향으로 정리했습니다. 학습 설정·평가 CSV·그래프는 별도 학습 자료에 보관합니다.
+### 3-1. 실시간 다중 카메라 관제
 
-## 6. 폴더 구조
+- YOLO 객체 탐지 결과를 실시간 영상에 표시하고 TensorRT로 GPU 추론
+- 여러 카메라의 프리뷰를 관제 화면에서 동시에 확인
+
+### 3-2. 카메라 등록 및 연결 상태 확인
+
+- 여러 클라이언트의 카메라를 소스로 등록
+- 주기적인 상태 신호(heartbeat)를 받아 카메라별 연결 상태 표시
+
+### 3-3. 이벤트 이력 조회 및 재생
+
+- 안전모 미착용 경고의 발생 시각과 카메라 정보 확인
+- 카메라와 발생 기간으로 이벤트 이력을 검색하고 저장된 클립 재생
+
+### 3-4. 채널별 감지 규칙 관리
+
+- 관제 화면에서 카메라 표시 이름과 감지 규칙 활성화 여부 설정
+- 채널별 위험구역(ROI)을 지정하고 작업자의 구역 진입 감지
+
+## 4. 모델 평가 및 배포
+
+원거리 CCTV에서는 안전모가 작게 찍힙니다. 모델 후보를 비교할 때는 **작은 객체를 얼마나 잘 탐지하는지**, **놓치는 객체가 얼마나 줄었는지**, **현장 PC의 추론 시간 기준을 충족하는지**를 함께 확인했습니다.
+
+### 4-1. 원거리 영상에 적용할 모델 선정
+
+| 모델 | 소형 객체 AP (mAP_S) | mAP@50–95 | Recall | 클라이언트 추론 시간 |
+| --- | ---: | ---: | ---: | ---: |
+| YOLO26n | 0.2978 | 0.3767 | 0.5741 | **10.6 ms/frame** |
+| YOLO26s | 0.3097 | 0.3873 | 0.5885 | 17.8 ms/frame |
+| YOLO26l | **0.5790** | **0.3933** | **0.5964** | 28.8 ms/frame |
+
+- **YOLO26n** · 세 모델 중 추론 시간이 가장 짧았으며, 소형 객체 AP와 Recall은 가장 낮음
+- **YOLO26s** · 26n에서 26s로 올렸을 때 소형 객체 AP는 0.0119 상승하고 추론 시간은 7.2 ms/frame 증가
+- **YOLO26l** · 26s에서 26l로 올렸을 때 소형 객체 AP는 0.2693 상승하고 추론 시간은 11.0 ms/frame 증가
+- **선정 근거** · 세 모델 모두 30 FPS에 해당하는 프레임당 추론 시간 기준(약 33.3 ms 이내)을 충족. 그 범위에서 소형 객체 AP와 Recall이 가장 높은 YOLO26l을 후보로 선정
+
+### 4-2. 미탐을 줄이는 학습 조건 선택
+
+YOLO26l의 입력 크기를 640×640으로 두고 배치 크기와 옵티마이저 세 조합을 비교했습니다.
+
+| 학습 조건 | mAP@50–95 | 소형 객체 AP (mAP_S) | F1-score | Recall | 미탐(FN) | Batch 16 AdamW 대비 미탐 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Batch 16 · AdamW | 0.4891 | 0.3904 | 0.7410 | 0.6553 | 6,482 | 기준 |
+| **Batch 32 · AdamW** | **0.4897** | 0.3988 | **0.7467** | **0.6650** | **6,300** | **182건 감소** |
+| Batch 32 · MuSGD | 0.4861 | **0.4083** | 0.7413 | 0.6567 | 6,457 | 25건 감소 |
+
+- **비교 결과** · Batch 32 · MuSGD의 소형 객체 AP가 가장 높았고, Batch 32 · AdamW는 Recall과 F1-score가 가장 높았음
+- **팀 선정 근거** · 평가 대상 전체에서 탐지 누락을 줄이는 데 우선순위를 두어, 미탐이 6,300건으로 가장 적었던 **Batch 32 · AdamW** 채택
+- **지표 범위** · 표의 FN은 평가 데이터에서 놓친 객체 수. 안전모 미착용 클래스 단독의 누락 건수는 별도 집계 필요
+
+### 4-3. 현장 클라이언트 추론 최적화
+
+선정한 YOLO26l 가중치를 PyTorch, ONNX, TensorRT 형식으로 실행해 프레임당 추론 시간을 비교했습니다.
+
+| 실행 형식 | 평균 추론 시간 | 추론 처리량 | PyTorch 대비 추론 시간 감소 |
+| --- | ---: | ---: | ---: |
+| PyTorch (`.pt`) | 29.275 ms | 34.16 FPS | 기준 |
+| ONNX (`.onnx`) | 14.670 ms | 68.17 FPS | 49.9% |
+| **TensorRT 11 (`.engine`)** | **7.118 ms** | **140.37 FPS** | **75.7%** |
+
+- **배포 결정** · 현장 PC에서 사용할 **YOLO26l Batch 32 · AdamW**를 TensorRT 11 엔진으로 변환. 형식 비교에서 PyTorch 대비 프레임당 추론 시간을 약 22.2 ms 단축
+- **측정 기준** · TensorRT의 벤치마크 수치 7.118 ms는 `trtexec`의 평균 GPU Compute Time. 실제 적용 환경에서 기록한 클라이언트 추론 시간은 **8.35 ms/frame**
+- **검증 범위** · 추론 시간은 모델이 프레임을 처리하는 구간의 수치. 카메라 영상 입력부터 이벤트 판정·전송·화면 표시까지의 지연과 다중 채널 처리량은 별도 검증 항목
+
+## 5. 한계와 개선 방향
+
+**1. 촬영 환경 변화**
+
+- **한계** · 야간·역광·우천·강설 조건에서 탐지 성능 미검증
+- **개선 방향** · 조건별 영상으로 미탐률을 평가하고, 미탐이 많은 환경의 학습 데이터 보강
+
+**2. 원거리 안전모 탐지**
+
+- **한계** · 초기 YOLO26n 시연에서 멀리 있거나 작게 찍힌 객체의 탐지 누락 관찰
+- **개선 방향** · 최종 모델을 기준으로 입력 해상도 조정과 영상 분할 추론의 소형 객체 탐지 성능 비교
+
+**3. 장시간 다중 채널 관제**
+
+- **한계** · 시연에서 다중 채널 화면은 확인했으나 장시간 운영 시 지연과 메모리 사용량은 확인되지 않음
+- **개선 방향** · 여러 채널을 장시간 구동하며 이벤트 표시 지연과 메모리 사용량 측정
+
+## 6. 프로젝트 구조
 
 ```text
-safety_monitor_workspace/
-├─ safety_monitor_client/       # Flutter Client와 내장 Python 백엔드
-├─ safety_monitor_server/       # 중앙 FastAPI 서버와 이벤트 저장
-├─ safety_monitor_viewer/       # Flutter 멀티채널 관제 화면
-├─ scripts/                    # 빌드 및 실행 설정 보조
-├─ RUN_GUIDE.md                 # 설치·빌드·실행 절차
-└─ DB_SCHEMA.md                 # 이벤트 및 소스 설정 저장 구조
+.
+├─ README.md
+├─ 산업안전_AI_모니터링_학술대회_논문.pdf
+├─ docs/
+└─ safety_monitor_workspace/
+   ├─ safety_monitor_client/
+   │  ├─ lib/                         # Flutter 클라이언트 UI
+   │  └─ embedded_backend/
+   │     └─ app/
+   │        └─ analysis/              # 객체 탐지 모델 및 영상 분석 로직
+   ├─ safety_monitor_server/
+   │  ├─ main.py                      # 중앙 FastAPI 서버 진입점
+   │  └─ app/
+   │     ├─ routers/                  # 영상·이벤트·클립 API
+   │     ├─ server_event_processor.py # 이벤트 규칙 판정
+   │     └─ server_clip_recorder.py   # 이벤트 영상 클립 저장
+   ├─ safety_monitor_viewer/
+   │  └─ lib/                         # Flutter 관제 화면
+   ├─ scripts/                        # 빌드·실행 보조 스크립트
+   ├─ DB_SCHEMA.md                    # DB 구조
+   ├─ DEPENDENCIES.md                 # 설치 환경 및 의존성
+   └─ RUN_GUIDE.md                    # 설치·빌드·실행 절차
 ```
 
 ## 7. 설치 및 실행
 
-Python 패키지와 구성요소별 설치 방법은 [DEPENDENCIES.md](safety_monitor_workspace/DEPENDENCIES.md)를 참고하세요.
+- **설치·빌드·네트워크 설정** · [실행 가이드](safety_monitor_workspace/RUN_GUIDE.md)
+- **필수 프로그램·패키지** · [의존성 목록](safety_monitor_workspace/DEPENDENCIES.md)
+- **실행 순서** · Server → Viewer → Client
 
-[실행 가이드](safety_monitor_workspace/RUN_GUIDE.md)를 기준으로 **Python 3.12, Flutter SDK, Visual Studio C++ Build Tools와 Windows SDK**를 준비합니다. Windows 빌드 경로 길이 제한이 있으므로 실행용 워크스페이스는 짧은 경로에 둡니다.
+## 8. 관련 문서
 
-1. `check_environment.bat`로 환경을 확인하고, 가이드에 따라 의존성을 설치하고 Client·Viewer를 빌드합니다.
-2. Client에 실행용 모델 `best.pt` 또는 `best.engine`을 준비합니다. 모델 가중치는 게시용 저장소에서 별도 준비가 필요합니다.
-3. `safety_monitor_workspace`에서 **Server → Viewer → Client** 순으로 실행합니다. Viewer와 Client에 Server 주소를 넣고 연결을 확인합니다.
-
-```bat
-run_server.bat
-run_viewer.bat
-run_client.bat
-```
-
-- [워크스페이스 소개](safety_monitor_workspace/README.md)
-- [시연 체크리스트](safety_monitor_workspace/docs/demo_checklist.md)
-
-## 8. 팀 원본과 참고 자료
-
-이 저장소는 **팀 하이영 프로젝트의 포트폴리오 게시용 사본**입니다.
-
-- [팀 원본 저장소](https://github.com/kimwook123/hiyoung_team_github) · [기준 커밋 2dbb6630cc20](https://github.com/kimwook123/hiyoung_team_github/commit/2dbb6630cc20bb326965469468bc4cd41780bc4b)
-- 역할과 시연 근거는 팀 최종 결과보고서, WBS, 최종 발표자료를 참고했습니다. 모델 비교는 최종 연구보고서와 발표자료에 공통으로 기록된 YOLO26l 비교 결과를 인용했습니다.
-- [실시간 안전모 착용 감지 기반 산업현장 안전 감시시스템](산업안전_AI_모니터링_학술대회_논문.pdf) · 한국정보통신학회 추계종합학술대회
+- [워크스페이스 구성 설명](safety_monitor_workspace/README.md)
+- [SQLite DB 스키마](safety_monitor_workspace/DB_SCHEMA.md)
+- [FastAPI 학습 정리](safety_monitor_workspace/docs/FASTAPI_PROJECT_SUMMARY.md)
+- [산업안전 AI 모니터링 학술대회 논문](산업안전_AI_모니터링_학술대회_논문.pdf)
