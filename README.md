@@ -54,7 +54,7 @@
 
 ![현장 AI 클라이언트, 중앙 FastAPI 서버, Flutter 관제 뷰어 구성](docs/system-architecture.png)
 
-- **AI Client** · 카메라 영상에서 객체 탐지·추적, 프리뷰·탐지 결과·연결 상태 전송
+- **AI Client** · 현장 PC에서 YOLO26l·TensorRT GPU 추론으로 객체 탐지, 프레임 간 객체 추적, 프리뷰·탐지 결과·연결 상태를 중앙 서버로 전송
 - **Central Server** · 채널별 규칙에 따라 이벤트 판정, 이벤트 상태·이력·영상 클립 관리
 - **Monitoring Viewer** · 실시간 프리뷰, 이벤트 이력·영상 클립 조회, 카메라별 규칙·위험구역 설정
 
